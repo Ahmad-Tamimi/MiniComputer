@@ -1,17 +1,20 @@
 
 package com.mycompany.pc;
 
+import java.util.ArrayList;
+
 public class Computer implements Displayable {
     private String model;
     private CPU cpu;
     private RAM ram;
     private Storage storage;
     private boolean power;
+    private ArrayList<Connectable> devices = new ArrayList<>();
     public Computer(){
         model = "null";
         cpu = new CPU();
         ram = new RAM();
-        storage = new Storage();
+        storage = new HDD();
         power = false;
     }
 
@@ -37,8 +40,9 @@ public class Computer implements Displayable {
     }
 
     public void setCpu(CPU cpu) {
-        if(cpu!=null){
-        this.cpu = cpu;}
+        if (canUpgrade() && cpu != null) {
+            this.cpu = cpu;
+        }
     }
 
     public RAM getRam() {
@@ -46,8 +50,9 @@ public class Computer implements Displayable {
     }
 
     public void setRam(RAM ram) {
-         if(ram!=null){
-        this.ram = ram;}
+        if (canUpgrade() && ram != null) {
+            this.ram = ram;
+        }
     }
 
     public Storage getStorage() {
@@ -55,8 +60,17 @@ public class Computer implements Displayable {
     }
 
     public void setStorage(Storage storage) {
-         if(storage!=null){
-        this.storage = storage;}
+        if (canUpgrade() && storage != null) {
+            this.storage = storage;
+        }
+    }
+
+    public boolean canUpgrade() {
+        if (power) {
+            System.out.println("Turn off the computer before replacing hardware.");
+            return false;
+        }
+        return true;
     }
 
     public boolean isPower() {
@@ -97,7 +111,7 @@ public class Computer implements Displayable {
       return "Computer--> Model: " + model
             + "\n" + cpu.displaySpecs()
             + "\n" + ram.displaySpecs()
-            + "\n" + storage.displaySpecs();
+            + "\n" + storage.displaySpecs() + "\n" + PowerStatus();
 }
 
 
@@ -118,4 +132,30 @@ public class Computer implements Displayable {
     
   
     
+    public boolean connectDevice(Connectable device) {
+        if (device != null && !devices.contains(device) && device.connect()) {
+            devices.add(device);
+            return true;
+        }
+        return false;
+    }
+
+    public boolean disconnectDevice(Connectable device) {
+        if (devices.contains(device) && device.disconnect()) {
+            devices.remove(device);
+            return true;
+        }
+        return false;
+    }
+
+    public ArrayList<Connectable> getDevices() {
+        return new ArrayList<>(devices);
+    }
+
+    public void displayDevices() {
+        if (devices.isEmpty()) System.out.println("No Connected Devices.");
+        for (Connectable device : devices) {
+            System.out.println(device.getName());
+        }
+    }
 }

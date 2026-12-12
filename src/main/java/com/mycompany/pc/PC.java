@@ -10,7 +10,7 @@ public class PC {
       ArrayList<Computer> computers = new ArrayList<>();
       CPU c1 = new CPU("r5-5600",6,2.5,0,0);
       RAM r1 = new RAM (32,2);
-      Storage s1= new Storage("Kingston",2000,300);
+      Storage s1= new HDD("Kingston",2000,300);
       Computer pc1 = new Computer("Hp",c1,r1,s1);
       computers.add(pc1);
 
@@ -25,7 +25,14 @@ public class PC {
                     8- Display Available Storage.
                     9- Store Data.
                     10- Release Data.
-                    11- Exit.
+                    11- Read Data.
+                    12- Replace CPU.
+                    13- Replace RAM.
+                    14- Replace Storage.
+                    15- Connect Peripheral.
+                    16- Disconnect Peripheral.
+                    17- Display Connected Devices.
+                    18- Exit.
                     """;
         
         
@@ -41,10 +48,11 @@ public class PC {
                   System.out.println("Enter CPU Specifications: ");
                   CPU cpu = new CPU(scan.nextLine(),scan.nextInt(),scan.nextDouble(),scan.nextInt(),scan.nextInt());
                   System.out.println("Enter RAM Specifications: ");
-                  RAM ram = new RAM(scan.nextInt(),scan.nextInt());
+                  RAM ram = new RAM(scan.nextDouble(),scan.nextDouble());
                   System.out.println("Enter Storage Specifications: ");
                   scan.nextLine();
-                  Storage storage = new Storage(scan.nextLine(),scan.nextInt(),scan.nextInt());
+                  Storage storage = createStorage(scan);
+                  if (storage == null) break;
                   Computer pc = new Computer(model,cpu,ram,storage);
                   computers.add(pc);
                   for(Computer c : computers){
@@ -116,7 +124,7 @@ public class PC {
                   }
                       int index4 = scan.nextInt()-1;
                       if(index4>=0 && index4 < computers.size()){
-                          System.out.println("Enter Amount(Gb): ");
+                          System.out.println("Enter Amount(GB): ");
                           computers.get(index4).getRam().allocate(scan.nextDouble());
                           System.out.println(computers.get(index4).getRam().displaySpecs());
                       }
@@ -132,7 +140,7 @@ public class PC {
                   }
                       int index5 = scan.nextInt()-1;
                       if(index5>=0 && index5 < computers.size()){
-                          System.out.println("Enter Amount(Gb): ");
+                          System.out.println("Enter Amount(GB): ");
                           if(computers.get(index5).getRam().relaese(scan.nextDouble())){
                           System.out.println(computers.get(index5).getRam().displaySpecs());
                           }
@@ -150,7 +158,7 @@ public class PC {
                   }
                       int index6 = scan.nextInt()-1;
                       if(index6>=0 && index6 < computers.size()){
-                          System.out.println("Free Capacity: " + computers.get(index6).getStorage().getFreeCapacity() + "Gb");
+                          System.out.println("Free Capacity: " + computers.get(index6).getStorage().getFreeCapacity() + " GB");
                       }
                       else System.out.println("Invalid Computer Number");
                   break;
@@ -165,14 +173,14 @@ public class PC {
                       int index7 = scan.nextInt()-1;
                       scan.nextLine();
                       if(index7>=0 && index7 < computers.size()){
-                          System.out.println("Enter Data Nmae and Space(Gb): ");
+                          System.out.println("Enter Data Nmae and Space(GB): ");
                           Data d = new Data(scan.nextLine(),scan.nextDouble());
                           Storage s = computers.get(index7).getStorage();
-                          if(s.StoreData(d)){
+                          if(s.writeData(d)){
                               for(Data file : s.getStoreddata()){
                                   System.out.println(file.displaySpecs());  
                               }
-                              System.out.println(s.getFreeCapacity() + "Gb");
+                              System.out.println(s.getFreeCapacity() + " GB");
                           }
                           
                       }
@@ -206,7 +214,7 @@ public class PC {
                                    for(Data file : st.getStoreddata()){
                                        System.out.println(file.displaySpecs());
                                    }
-                                   System.out.println(st.getFreeCapacity() + "Gb");
+                                   System.out.println(st.getFreeCapacity() + " GB");
                                   }
             } 
                        else
@@ -221,14 +229,124 @@ public class PC {
                            }
     break;
                   
-              case 11 :
-                  System.exit(0);
+              case 11: {
+                  Computer selected = chooseComputer(scan, computers);
+                  if (selected == null) break;
+                  Storage st = selected.getStorage();
+                  ArrayList<Data> files = st.getStoreddata();
+                  if (files.isEmpty()) { System.out.println("No Stored Data."); break; }
+                  for (int i = 0; i < files.size(); i++)
+                      System.out.println((i+1) + "- " + files.get(i).displaySpecs());
+                  System.out.println("Choose Data to Read:");
+                  int fileIndex = scan.nextInt()-1;
+                  if (fileIndex >= 0 && fileIndex < files.size()) st.readData(files.get(fileIndex));
+                  else System.out.println("Invalid Data Number.");
                   break;
+              }
+              case 12: {
+                  Computer selected = chooseComputer(scan, computers);
+                  if (selected == null || !selected.canUpgrade()) break;
+                  scan.nextLine();
+                  System.out.println("Enter CPU model, cores and clock speed:");
+                  String cpuModel = scan.nextLine();
+                  int coreCount = scan.nextInt();
+                  double speed = scan.nextDouble();
+                  if (coreCount <= 0 || speed <= 0 || !Double.isFinite(speed)) {
+                      System.out.println("Invalid CPU specifications."); break;
+                  }
+                  selected.setCpu(new CPU(cpuModel, coreCount, speed, 0, 0));
+                  System.out.println(selected.getCpu().displaySpecs());
+                  break;
+              }
+              case 13: {
+                  Computer selected = chooseComputer(scan, computers);
+                  if (selected == null || !selected.canUpgrade()) break;
+                  System.out.println("Enter new RAM capacity (GB):");
+                  double capacity = scan.nextDouble();
+                  if (capacity <= 0 || !Double.isFinite(capacity)) {
+                      System.out.println("Invalid RAM capacity."); break;
+                  }
+                  selected.setRam(new RAM(capacity, 0));
+                  System.out.println(selected.getRam().displaySpecs());
+                  break;
+              }
+              case 14: {
+                  Computer selected = chooseComputer(scan, computers);
+                  if (selected == null || !selected.canUpgrade()) break;
+                  scan.nextLine();
+                  Storage replacement = createStorage(scan);
+                  if (replacement != null) {
+                      selected.setStorage(replacement);
+                      System.out.println(selected.getStorage().displaySpecs());
+                  }
+                  break;
+              }
+              case 15: {
+                  Computer selected = chooseComputer(scan, computers);
+                  if (selected == null) break;
+                  System.out.println("1- Keyboard  2- Printer");
+                  int type = scan.nextInt();
+                  if (type != 1 && type != 2) { System.out.println("Invalid device type."); break; }
+                  scan.nextLine();
+                  System.out.println("Enter device name:");
+                  String name = scan.nextLine();
+                  Connectable device;
+                  if (type == 1) device = new Keyboard(name);
+                  else device = new Printer(name);
+                  selected.connectDevice(device);
+                  break;
+              }
+              case 16: {
+                  Computer selected = chooseComputer(scan, computers);
+                  if (selected == null) break;
+                  ArrayList<Connectable> devices = selected.getDevices();
+                  if (devices.isEmpty()) { System.out.println("No Connected Devices."); break; }
+                  for (int i = 0; i < devices.size(); i++)
+                      System.out.println((i+1) + "- " + devices.get(i).getName());
+                  System.out.println("Choose device to disconnect:");
+                  int deviceIndex = scan.nextInt()-1;
+                  if (deviceIndex >= 0 && deviceIndex < devices.size())
+                      selected.disconnectDevice(devices.get(deviceIndex));
+                  else System.out.println("Invalid Device Number.");
+                  break;
+              }
+              case 17: {
+                  Computer selected = chooseComputer(scan, computers);
+                  if (selected != null) selected.displayDevices();
+                  break;
+              }
+              case 18 :
+                  scan.close();
+                  return;
 
       }
            }while(true);
       
 }
+    private static Storage createStorage(Scanner scan) {
+        System.out.println("1- HDD  2- SSD");
+        int type = scan.nextInt();
+        if (type != 1 && type != 2) { System.out.println("Invalid storage type."); return null; }
+        scan.nextLine();
+        System.out.println("Enter device name, total capacity (GB), used capacity (GB):");
+        String name = scan.nextLine();
+        int total = scan.nextInt();
+        double used = scan.nextDouble();
+        if (total <= 0 || used < 0 || used > total || !Double.isFinite(used)) {
+            System.out.println("Invalid storage capacity."); return null;
+        }
+        if (type == 1) return new HDD(name, total, used);
+        return new SSD(name, total, used);
+    }
+
+    private static Computer chooseComputer(Scanner scan, ArrayList<Computer> computers) {
+        System.out.println("Choose a Computer:");
+        for (int i = 0; i < computers.size(); i++)
+            System.out.println((i+1) + "- " + computers.get(i).getModel());
+        int index = scan.nextInt()-1;
+        if (index >= 0 && index < computers.size()) return computers.get(index);
+        System.out.println("Invalid Computer Number.");
+        return null;
+    }
+
 }
-
-

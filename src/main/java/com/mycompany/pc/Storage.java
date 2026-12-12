@@ -1,7 +1,7 @@
 
 package com.mycompany.pc;
 import java.util.ArrayList;
-public class Storage implements Displayable {
+public abstract class Storage implements Displayable {
     private String deviceName;
     private double totalCapacity;
     private double usedCapacity;
@@ -45,11 +45,10 @@ public class Storage implements Displayable {
     }
 
     public void setUsedCapacity(int usedCapacity) {
-        if(usedCapacity >=0 && usedCapacity <= totalCapacity){
+        if(storeddata.isEmpty() && usedCapacity >=0 && usedCapacity <= totalCapacity){
         this.usedCapacity = usedCapacity;
         }
-        else
-            this.usedCapacity = 0;    
+    
     }
 
     public ArrayList<Data> getStoreddata() {
@@ -62,8 +61,11 @@ public class Storage implements Displayable {
     }
 
 
+    public abstract boolean readData(Data data);
+    public abstract boolean writeData(Data data);
+
     public boolean StoreData(Data data){
-        if(data.getSpace()>=0 && data.getSpace()<=getFreeCapacity()){
+        if(data != null && data.getSpace()>0 && Double.isFinite(data.getSpace()) && data.getSpace()<=getFreeCapacity()){
         storeddata.add(data);
         usedCapacity+= data.getSpace();
         return true;
@@ -91,7 +93,7 @@ public class Storage implements Displayable {
 
     @Override
     public String displaySpecs() {
-        return "Storage--> " + "deviceName: " + deviceName + ", totalCapacity: " + totalCapacity + "Gb" + ", usedCapacity: " + usedCapacity +"Gb"+ ", freeCapacity: " + getFreeCapacity() + "Gb";
+        return "Storage--> " + "deviceName: " + deviceName + ", totalCapacity: " + totalCapacity + " GB" + ", usedCapacity: " + usedCapacity +" GB"+ ", freeCapacity: " + getFreeCapacity() + " GB";
     }
   
   

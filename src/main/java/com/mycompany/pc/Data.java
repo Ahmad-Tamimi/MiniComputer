@@ -17,12 +17,6 @@ public class Data implements Displayable {
         return space;
     }
 
-    public void setSpace(double space) {
-    if (space >= 0) {
-        this.space = space;
-    }
-}
-
     public String getName() {
         return name;
     }

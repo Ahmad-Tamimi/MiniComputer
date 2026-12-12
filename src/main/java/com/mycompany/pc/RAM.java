@@ -11,7 +11,7 @@ public class RAM implements Displayable {
     }
 
     public RAM(double totalCapacity, double usedMemory) {
-        if(totalCapacity>=0 && totalCapacity >=usedMemory){
+        if(Double.isFinite(totalCapacity) && totalCapacity>=0 && usedMemory>=0 && totalCapacity >=usedMemory){
         this.totalCapacity = totalCapacity;
         this.usedMemory = usedMemory;}
     }
@@ -21,7 +21,7 @@ public class RAM implements Displayable {
     }
 
     public void setTotalCapacity(double totalCapacity) {
-        if(totalCapacity>=0 && usedMemory>=0 && totalCapacity >= usedMemory){
+        if(Double.isFinite(totalCapacity) && totalCapacity>=0 && usedMemory>=0 && totalCapacity >= usedMemory){
             this.totalCapacity = totalCapacity;
         }
         else
@@ -66,7 +66,7 @@ public class RAM implements Displayable {
 
     @Override
     public String displaySpecs() {
-        return "RAM--> " + " Total Capacity: " + totalCapacity + "Gb"+ ", Used Memory: " + usedMemory + "Gb" + " Available Memory: " + (totalCapacity-usedMemory) + "Gb";
+        return "RAM--> " + " Total Capacity: " + totalCapacity + " GB"+ ", Used Memory: " + usedMemory + " GB" + " Available Memory: " + (totalCapacity-usedMemory) + " GB";
     }
     
     

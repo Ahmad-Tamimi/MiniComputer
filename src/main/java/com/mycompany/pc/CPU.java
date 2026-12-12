@@ -18,7 +18,7 @@ public class CPU implements Displayable {
     public CPU(String model, int cores, double clockSpeed, int accumulator, int programCounter) {
         this();
         this.model = model;
-        if(cores>0 && clockSpeed >0 && programCounter>=0){
+        if(cores>0 && Double.isFinite(clockSpeed) && clockSpeed >0 && programCounter>=0){
         this.cores = cores;
         this.clockSpeed = clockSpeed;
         this.accumulator = accumulator;
@@ -49,7 +49,7 @@ public class CPU implements Displayable {
     }
 
     public void setClockSpeed(double clockSpeed) {
-    if (clockSpeed > 0) {
+    if (Double.isFinite(clockSpeed) && clockSpeed > 0) {
         this.clockSpeed = clockSpeed;
     }
 }
